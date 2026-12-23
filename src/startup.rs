@@ -39,6 +39,23 @@ fn read_state(system: bool, source: &str, name: &str) -> io::Result<Option<Vec<u
     }
 }
 impl Item {
+    #[cfg(test)]
+    pub fn fixture(name: &str, code: u8) -> Self {
+        let mut data = vec![0; 12];
+        data[0] = code;
+        Self {
+            name: name.into(),
+            command: "demo.exe".into(),
+            system: false,
+            source: "Run",
+            state: Some(data),
+        }
+    }
+    #[cfg(test)]
+    pub fn simulate(&mut self) -> io::Result<()> {
+        self.state = Some(self.next(123)?);
+        Ok(())
+    }
     pub fn enabled(&self) -> Option<bool> {
         match self.state.as_deref() {
             None => Some(true),
@@ -69,7 +86,7 @@ impl Item {
         }
         Ok(data)
     }
-    pub fn toggle(&self) -> io::Result<()> {
+    pub fn toggle(&mut self) -> io::Result<()> {
         let ticks = (SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
@@ -87,10 +104,12 @@ impl Item {
         key.set_raw_value(
             &self.name,
             &RegValue {
-                bytes,
+                bytes: bytes.clone(),
                 vtype: REG_BINARY,
             },
-        )
+        )?;
+        self.state = Some(bytes);
+        Ok(())
     }
 }
 fn folder(system: bool) -> io::Result<PathBuf> {
