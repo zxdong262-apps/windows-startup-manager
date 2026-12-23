@@ -42,7 +42,7 @@ impl Item {
     pub fn enabled(&self) -> Option<bool> {
         match self.state.as_deref() {
             None => Some(true),
-            Some([code @ (2 | 3 | 6 | 7), 0, 0, 0, ..]) if self.state.as_ref()?.len() == 12 => {
+            Some([code @ (2..=7), 0, 0, 0, ..]) if self.state.as_ref()?.len() == 12 => {
                 Some(code & 1 == 0)
             }
             _ => None,
@@ -187,11 +187,11 @@ mod tests {
     }
     #[test]
     fn switches() {
-        for code in [2, 6] {
+        for code in [2, 4, 6] {
             let mut i = sample();
-            if code == 6 {
+            if code != 2 {
                 let mut b = vec![0; 12];
-                b[0] = 6;
+                b[0] = code;
                 i.state = Some(b)
             }
             assert_eq!(i.enabled(), Some(true));

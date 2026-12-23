@@ -149,7 +149,9 @@ impl App {
             match enabled {
                 Some(true) => "禁用所选项",
                 Some(false) => "启用所选项",
-                None => "启用 / 禁用",
+                None if item.is_some() => "状态未知（只读）",
+                None if self.visible.is_empty() => "无匹配项",
+                None => "请先选择一项",
             },
         );
         EnableWindow(self.action, enabled.is_some() as i32);
@@ -206,6 +208,19 @@ impl App {
                     &cell as *const _ as isize,
                 );
             }
+        }
+        if self.visible.len() == 1 {
+            let selection = LVITEMW {
+                stateMask: LVIS_SELECTED | LVIS_FOCUSED,
+                state: LVIS_SELECTED | LVIS_FOCUSED,
+                ..std::mem::zeroed()
+            };
+            SendMessageW(
+                self.list,
+                LVM_SETITEMSTATE,
+                0,
+                &selection as *const _ as isize,
+            );
         }
         SendMessageW(self.list, WM_SETREDRAW, 1, 0);
         InvalidateRect(self.list, null(), 1);
