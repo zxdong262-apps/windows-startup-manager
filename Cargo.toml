@@ -1,6 +1,6 @@
 [package]
 name = "windows-startup-manager"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 
@@ -12,3 +12,12 @@ windows-sys = {version="0.59",features=["Win32_Foundation","Win32_System_Library
 strip = true
 lto = true
 panic = "abort"
+
+[build-dependencies]
+embed-manifest = "1.5.1"
+
+[[bin]]
+name = "windows-startup-manager"
+path = "src/main.rs"
+test = false
+bench = false
